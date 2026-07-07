@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Directo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        whatsapp: {
+                            light: '#25D366',
+                            DEFAULT: '#128C7E',
+                            dark: '#075E54',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ocultar flechas de incremento/decremento en input number */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield; /* Firefox */
+        }
+        
+        /* Custom scrollbar para textarea y picker */
+        textarea::-webkit-scrollbar, .custom-scrollbar-sm::-webkit-scrollbar {
+            width: 8px;
+        }
+        textarea::-webkit-scrollbar-track, .custom-scrollbar-sm::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+            border-radius: 4px;
+        }
+        textarea::-webkit-scrollbar-thumb, .custom-scrollbar-sm::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        textarea::-webkit-scrollbar-thumb:hover, .custom-scrollbar-sm::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        
+        /* Custom scrollbar para panel derecho */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #cbd5e1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 md:p-8 bg-gray-100">
+
+    <main class="bg-white rounded-2xl shadow-xl w-full max-w-5xl overflow-hidden border border-gray-200">
+        
+        <!-- Header -->
+        <header class="bg-whatsapp text-white p-6 md:px-8 text-center md:text-left flex flex-col md:flex-row md:items-center gap-4">
+            <div class="bg-white p-3 rounded-full inline-block mx-auto md:mx-0 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">WhatsApp Directo</h1>
+                <p class="text-whatsapp-light text-sm mt-1 opacity-90">Envía mensajes sin guardar el contacto</p>
+            </div>
+        </header>
+
+        <!-- Contenedor Principal de Dos Columnas -->
+        <div class="flex flex-col md:flex-row">
+            
+            <!-- Columna Izquierda: Formulario -->
+            <div class="p-6 md:p-8 space-y-6 md:w-[55%] relative">
+                
+                <form id="whatsappForm" onsubmit="prepararYEnviar(event)" class="space-y-5">
+                    
+                    <!-- Sección de Número de Teléfono -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Número de Teléfono</label>
+                        <div class="flex gap-2">
+                            <!-- Código de País -->
+                            <div class="relative w-24">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500 font-medium">+</span>
+                                <input 
+                                    type="number" 
+                                    id="codigoPais" 
+                                    value="595" 
+                                    required
+                                    class="w-full pl-7 pr-3 py-3 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-whatsapp focus:border-whatsapp block outline-none transition-all"
+                                    placeholder="595"
+                                >
+                            </div>
+                            <!-- Número Principal -->
+                            <div class="relative flex-1">
+                                <input 
+                                    type="number" 
+                                    id="numero" 
+                                    required
+                                    class="w-full px-4 py-3 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-xl focus:ring-whatsapp focus:border-whatsapp block outline-none transition-all"
+                                    placeholder="Ej: 981 123 456"
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sección de Mensaje -->
+                    <div class="relative">
+                        <div class="flex justify-between items-end mb-2">
+                            <div>
+                                <label for="mensaje" class="block text-sm font-semibold text-gray-700 mb-2">Mensaje (Opcional)</label>
+                                
+                                <!-- Barra de herramientas de formato -->
+                                <div class="flex items-center gap-1 bg-gray-100 p-1 rounded-lg border border-gray-200 w-max relative">
+                                    <button type="button" onclick="aplicarFormato('*')" class="w-8 h-8 flex items-center justify-center hover:bg-white rounded-md text-sm font-bold text-gray-700 transition-all shadow-sm hover:shadow" title="Negrita (Selecciona el texto primero)">B</button>
+                                    <button type="button" onclick="aplicarFormato('_')" class="w-8 h-8 flex items-center justify-center hover:bg-white rounded-md text-sm italic font-serif text-gray-700 transition-all shadow-sm hover:shadow" title="Cursiva">I</button>
+                                    <button type="button" onclick="aplicarFormato('~')" class="w-8 h-8 flex items-center justify-center hover:bg-white rounded-md text-sm line-through text-gray-700 transition-all shadow-sm hover:shadow" title="Tachado">S</button>
+                                    <div class="w-px h-5 bg-gray-300 mx-1"></div>
+                                    <button type="button" onclick="insertarTexto('• ')" class="w-8 h-8 flex items-center justify-center hover:bg-white rounded-md text-lg font-bold text-gray-700 transition-all shadow-sm hover:shadow" title="Insertar Viñeta">•</button>
+                                    
+                                    <!-- Botón de Emojis -->
+                                    <div class="w-px h-5 bg-gray-300 mx-1"></div>
+                                    <button type="button" id="btnEmojiToggle" onclick="toggleEmojiPicker(event)" class="w-8 h-8 flex items-center justify-center hover:bg-white rounded-md text-lg transition-all shadow-sm hover:shadow" title="Insertar Emoji">🙂</button>
+                                    
+                                    <!-- Panel de Emojis -->
+                                    <div id="emojiPicker" class="hidden absolute top-full mt-2 left-0 bg-white border border-gray-200 rounded-xl shadow-xl p-3 w-64 z-20">
+                                        <p class="text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wide">Frecuentes</p>
+                                        <div class="grid grid-cols-6 gap-2 text-xl">
+                                            <!-- Generales -->
+                                            <button type="button" onclick="insertarEmoji('😀')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">😀</button>
+                                            <button type="button" onclick="insertarEmoji('😂')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">😂</button>
+                                            <button type="button" onclick="insertarEmoji('😊')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">😊</button>
+                                            <button type="button" onclick="insertarEmoji('🙏')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">🙏</button>
+                                            <button type="button" onclick="insertarEmoji('👍')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">👍</button>
+                                            <button type="button" onclick="insertarEmoji('👋')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">👋</button>
+                                            <!-- Médicos -->
+                                            <button type="button" onclick="insertarEmoji('🏥')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">🏥</button>
+                                            <button type="button" onclick="insertarEmoji('👨‍⚕️')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">👨‍⚕️</button>
+                                            <button type="button" onclick="insertarEmoji('👩‍⚕️')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">👩‍⚕️</button>
+                                            <button type="button" onclick="insertarEmoji('🩺')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">🩺</button>
+                                            <button type="button" onclick="insertarEmoji('💊')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">💊</button>
+                                            <button type="button" onclick="insertarEmoji('💉')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">💉</button>
+                                            <!-- Especialidades / Admin -->
+                                            <button type="button" onclick="insertarEmoji('🩻')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">🩻</button>
+                                            <button type="button" onclick="insertarEmoji('🧪')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">🧪</button>
+                                            <button type="button" onclick="insertarEmoji('🚨')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">🚨</button>
+                                            <button type="button" onclick="insertarEmoji('📅')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">📅</button>
+                                            <button type="button" onclick="insertarEmoji('⏰')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">⏰</button>
+                                            <button type="button" onclick="insertarEmoji('📍')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">📍</button>
+                                            <button type="button" onclick="insertarEmoji('📱')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">📱</button>
+                                            <button type="button" onclick="insertarEmoji('📞')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">📞</button>
+                                            <button type="button" onclick="insertarEmoji('🏦')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">🏦</button>
+                                            <button type="button" onclick="insertarEmoji('💳')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">💳</button>
+                                            <button type="button" onclick="insertarEmoji('🧾')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">🧾</button>
+                                            <button type="button" onclick="insertarEmoji('📝')" class="hover:bg-gray-100 rounded hover:scale-110 transition-transform">📝</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Botón Limpiar -->
+                            <button type="button" onclick="limpiarMensaje()" class="text-gray-400 hover:text-red-500 transition-colors flex items-center gap-1 text-xs font-medium pb-2" title="Limpiar texto">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+                                Limpiar
+                            </button>
+                        </div>
+                        <textarea 
+                            id="mensaje" 
+                            rows="6" 
+                            class="w-full p-4 bg-gray-50 border border-gray-300 text-gray-900 text-base leading-relaxed rounded-xl focus:ring-whatsapp focus:border-whatsapp block outline-none transition-all resize-y"
+                            placeholder="Escribe tu mensaje aquí..."
+                        ></textarea>
+                    </div>
+
+                    <!-- Botón Enviar -->
+                    <button 
+                        type="submit" 
+                        class="w-full text-white bg-whatsapp hover:bg-whatsapp-dark focus:ring-4 focus:outline-none focus:ring-green-300 font-bold rounded-xl text-lg px-5 py-4 text-center transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-3 transform hover:-translate-y-1 mt-2"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                        Abrir Chat en WhatsApp
+                    </button>
+                    
+                </form>
+                
+                <div class="mt-6 bg-blue-50 p-4 border border-blue-100 rounded-xl text-center">
+                     <p class="text-xs text-blue-800">
+                        Asegúrate de no incluir el símbolo "+" ni ceros al inicio del número.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Panel de Plantillas Rápidas -->
+            <div class="p-6 md:p-8 bg-gray-50 md:w-[45%] border-t md:border-t-0 md:border-l border-gray-200">
+                <div class="mb-5">
+                    <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-whatsapp-dark"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        Respuestas Rápidas
+                    </h2>
+                    <p class="text-sm text-gray-500">Haz clic para autocompletar el mensaje</p>
+                </div>
+                
+                <div class="space-y-3 max-h-[420px] overflow-y-auto pr-2 custom-scrollbar">
+                    <button type="button" onclick="insertarPlantilla('cirugia')" class="w-full text-left px-4 py-3.5 bg-white border border-gray-200 rounded-xl hover:border-whatsapp hover:text-whatsapp-dark hover:shadow-md transition-all text-sm font-medium text-gray-700 flex items-center gap-3 group">
+                        <span class="text-xl group-hover:scale-110 transition-transform">🏥</span> Cirugía
+                    </button>
+                    <button type="button" onclick="insertarPlantilla('laboratorio')" class="w-full text-left px-4 py-3.5 bg-white border border-gray-200 rounded-xl hover:border-whatsapp hover:text-whatsapp-dark hover:shadow-md transition-all text-sm font-medium text-gray-700 flex items-center gap-3 group">
+                        <span class="text-xl group-hover:scale-110 transition-transform">🔬</span> Laboratorio
+                    </button>
+                    <button type="button" onclick="insertarPlantilla('profesionales')" class="w-full text-left px-4 py-3.5 bg-white border border-gray-200 rounded-xl hover:border-whatsapp hover:text-whatsapp-dark hover:shadow-md transition-all text-sm font-medium text-gray-700 flex items-center gap-3 group">
+                        <span class="text-xl group-hover:scale-110 transition-transform">👨‍⚕️</span> Profesionales
+                    </button>
+                    <button type="button" onclick="insertarPlantilla('urgencias')" class="w-full text-left px-4 py-3.5 bg-white border border-gray-200 rounded-xl hover:border-whatsapp hover:text-whatsapp-dark hover:shadow-md transition-all text-sm font-medium text-gray-700 flex items-center gap-3 group">
+                        <span class="text-xl group-hover:scale-110 transition-transform">🚨</span> Urgencias
+                    </button>
+                    <button type="button" onclick="insertarPlantilla('internacion')" class="w-full text-left px-4 py-3.5 bg-white border border-gray-200 rounded-xl hover:border-whatsapp hover:text-whatsapp-dark hover:shadow-md transition-all text-sm font-medium text-gray-700 flex items-center gap-3 group">
+                        <span class="text-xl group-hover:scale-110 transition-transform">🏥</span> Internación
+                    </button>
+                    <button type="button" onclick="insertarPlantilla('transferencias')" class="w-full text-left px-4 py-3.5 bg-white border border-gray-200 rounded-xl hover:border-whatsapp hover:text-whatsapp-dark hover:shadow-md transition-all text-sm font-medium text-gray-700 flex items-center gap-3 group">
+                        <span class="text-xl group-hover:scale-110 transition-transform">🏦</span> Datos Bancarios
+                    </button>
+                    <button type="button" onclick="insertarPlantilla('imagenes')" class="w-full text-left px-4 py-3.5 bg-white border border-gray-200 rounded-xl hover:border-whatsapp hover:text-whatsapp-dark hover:shadow-md transition-all text-sm font-medium text-gray-700 flex items-center gap-3 group">
+                        <span class="text-xl group-hover:scale-110 transition-transform">🩻</span> Imágenes
+                    </button>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <script>
+        // Plantillas predefinidas para el panel derecho
+        const plantillas = {
+            cirugia: "🏥 *Área de Cirugía*\n\n⏱️ *Horarios de Atención:*\nLunes a Viernes: 08:00 – 18:00 hs\nSábados: 08:00 – 12:00 hs\n\n📱 *Contacto Directo Cirugía:*\nhttps://wa.me/595986860515\n\n📝 *Solicitar Presupuesto:*\nPor favor, complete el siguiente formulario para enviarle su presupuesto:\nhttps://centrodeatencionipn-ui.github.io/solicituddecirugiaipn/",
+            laboratorio: "🧪 *Laboratorio – Instituto Privado del Niño S.A.*\n\n📋 *Horario de atención administrativa*\nLunes a viernes: 07:30 a 19:00 hs.\nDomingos y feriados: 07:30 a 19:00 hs.\n\n*Importante:* El Laboratorio brinda servicio de procesamiento de muestras las 24 horas, los 7 días de la semana (24/7) para pacientes internados y urgencias.\n\n📍 *Ubicación*\nIPN – Piso 6\n\n📞 *Consultas y resultados*\nPara obtener más información o realizar consultas sobre resultados de laboratorio, comuníquese al:\n📱 https://wa.me/595981143933",
+            profesionales: "👨‍⚕️ *Guía Médica*\nPonemos a tu disposición nuestra Guía Médica, donde podrás encontrar el listado completo de nuestros profesionales, sus especialidades y toda la información que necesitás para agendar tu consulta.\n\n👉 Hace clic aquí para acceder:  https://www.ipn.com.py/guia-medica",
+            urgencias: "🚑 *Urgencias Pediátricas 24/7*\nEn el Instituto Privado del Niño S.A. (IPN) contamos con un Servicio de Urgencias Pediátricas disponible las 24 horas, los 7 días de la semana, con pediatras de guardia preparados para brindar atención oportuna y de calidad.\n\n📞 Para más información, comuníquese al:\n📱 https://wa.me/595985720837",
+            internacion: "🏥 *Internación*\nEn el Instituto Privado del Niño S.A. (IPN) contamos con un Servicio de Internación para brindar una atención integral, segura y de calidad a niños y adolescentes, con el acompañamiento de un equipo de profesionales comprometidos con su bienestar.\n\n📞 Para más información, comuníquese al:\n📱 https://wa.me/595986860515",
+            transferencias: "🏦 *Datos de Transferencia*\n🏢 *Instituto Privado del Niño S.A*\n\n*Banco:* Banco Itau\n*Número de cuenta:* 000621805\n*Número cel:* https://wa.me/595982201350\n*RUC:* 80000156-7\n\n🧾 ¡Recuerda enviar tu comprobante de pago al número indicado!",
+            imagenes: "🩻 *Servicio de Imágenes*\nEn el Instituto Privado del Niño S.A. (IPN) contamos con un Servicio de Imágenes para brindar estudios con la calidad y el cuidado que tu hijo necesita.\n\n📞 Para más información o consultas, comunicate al:\n📱 https://wa.me/595985720837\n\n📋 *Solicitud de turno para Ecografía*\nSi necesitás agendar una ecografía, por favor completá los siguientes datos:\n\n👤 Nombre del paciente.\n🪪 Número de cédula del paciente.\n👨‍👩‍👧 Nombre del padre, madre o tutor.\n📱 Número de celular o WhatsApp.\n🏥 Indicar si posee seguro médico o si es paciente particular.\n🩺 Estudio a realizar (según la orden médica).\n📝 Observaciones (opcional).\n\nUna vez recibida la información, nuestro equipo se pondrá en contacto para confirmar el turno."
+        };
+
+        // Función para limpiar la caja de texto
+        function limpiarMensaje() {
+            const inputMensaje = document.getElementById('mensaje');
+            inputMensaje.value = '';
+            inputMensaje.focus();
+        }
+
+        // Funciones para la barra de herramientas de formato
+        function aplicarFormato(caracter) {
+            const textarea = document.getElementById('mensaje');
+            const inicio = textarea.selectionStart;
+            const fin = textarea.selectionEnd;
+            const textoActual = textarea.value;
+            const textoSeleccionado = textoActual.substring(inicio, fin);
+
+            // Inserta el caracter de formato (ej: *texto*)
+            textarea.value = textoActual.substring(0, inicio) + caracter + textoSeleccionado + caracter + textoActual.substring(fin);
+            textarea.focus();
+            
+            // Mantiene la selección o deja el cursor en el medio para escribir
+            if (textoSeleccionado) {
+                textarea.setSelectionRange(inicio, fin + 2);
+            } else {
+                textarea.setSelectionRange(inicio + 1, inicio + 1);
+            }
+        }
+
+        function insertarTexto(texto) {
+            const textarea = document.getElementById('mensaje');
+            const inicio = textarea.selectionStart;
+            const fin = textarea.selectionEnd;
+            const textoActual = textarea.value;
+
+            textarea.value = textoActual.substring(0, inicio) + texto + textoActual.substring(fin);
+            textarea.focus();
+            textarea.setSelectionRange(inicio + texto.length, inicio + texto.length);
+        }
+
+        // Lógica del selector de Emojis
+        function toggleEmojiPicker(event) {
+            event.stopPropagation();
+            const picker = document.getElementById('emojiPicker');
+            picker.classList.toggle('hidden');
+        }
+
+        function insertarEmoji(emoji) {
+            insertarTexto(emoji);
+            document.getElementById('emojiPicker').classList.add('hidden');
+        }
+
+        // Cerrar el selector de emojis si se hace clic fuera de él
+        document.addEventListener('click', function(event) {
+            const picker = document.getElementById('emojiPicker');
+            const btnToggle = document.getElementById('btnEmojiToggle');
+            if (!picker.classList.contains('hidden') && !picker.contains(event.target) && event.target !== btnToggle) {
+                picker.classList.add('hidden');
+            }
+        });
+
+        // Función para insertar texto de los botones rápidos
+        function insertarPlantilla(clave) {
+            const inputMensaje = document.getElementById('mensaje');
+            const textoActual = inputMensaje.value;
+            const textoNuevo = plantillas[clave];
+
+            // Si el textarea ya tiene texto, añadir la plantilla abajo con un salto de línea
+            if (textoActual.trim() !== '') {
+                inputMensaje.value = textoActual + '\n\n' + textoNuevo;
+            } else {
+                inputMensaje.value = textoNuevo;
+            }
+            
+            // Hacer foco visual en el textarea después de insertar
+            inputMensaje.focus();
+            
+            // Resaltar brevemente la caja de texto para indicar el cambio
+            inputMensaje.classList.add('ring-2', 'ring-whatsapp');
+            setTimeout(() => {
+                inputMensaje.classList.remove('ring-2', 'ring-whatsapp');
+            }, 500);
+        }
+
+        // Función principal para formatear y abrir WhatsApp
+        function prepararYEnviar(event) {
+            event.preventDefault(); // Evita que el formulario recargue la página
+
+            const codigoPaisInput = document.getElementById('codigoPais').value.trim();
+            let numeroInput = document.getElementById('numero').value.trim();
+            let mensajeInput = document.getElementById('mensaje').value.trim();
+
+            // 1. Limpiar el número (quitar espacios, guiones, y el '0' inicial si existe)
+            numeroInput = numeroInput.replace(/\D/g, ''); // Deja solo números
+            if (numeroInput.startsWith('0')) {
+                numeroInput = numeroInput.substring(1); // Quita el primer cero (ej: 0981 -> 981)
+            }
+            
+            // Limpiar código de país (quitar el + si el usuario lo puso por accidente)
+            let codigoLimpio = codigoPaisInput.replace(/\D/g, '');
+
+            // 2. Unir el número completo
+            const numeroCompleto = codigoLimpio + numeroInput;
+
+            // 3. Crear el enlace base
+            let url = `https://wa.me/${numeroCompleto}`;
+
+            // 4. Procesar y agregar mensaje si existe
+            if (mensajeInput !== "") {
+                // Auto-limpieza: Si el usuario dio demasiados "Enters" (más de 2 seguidos), lo reduce a 2 para que se vea ordenado.
+                mensajeInput = mensajeInput.replace(/\n{3,}/g, '\n\n');
+                
+                const mensajeCodificado = encodeURIComponent(mensajeInput);
+                url += `/?text=${mensajeCodificado}`;
+            }
+
+            // 5. Abrir en nueva pestaña
+            window.open(url, '_blank');
+        }
+    </script>
+</body>
+</html>
